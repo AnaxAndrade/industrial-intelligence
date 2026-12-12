@@ -47,19 +47,12 @@ export function LoginPage() {
   };
 
   return (
-    <div className="grid min-h-screen grid-cols-1 bg-white lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
+    <div className="flex min-h-screen flex-col bg-white lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)]">
       <BrandPanel />
+      <MobileBanner />
 
-      <div className="flex min-w-0 flex-col px-6 py-8 sm:px-10">
-        <div className="flex items-center gap-2.5 lg:hidden">
-          <Logo />
-          <div className="leading-tight">
-            <div className="text-sm font-semibold text-slate-900">Sentinel IQ</div>
-            <div className="text-[10px] tracking-wide text-slate-500 uppercase">Industrial Intelligence</div>
-          </div>
-        </div>
-
-        <div className="flex flex-1 items-center justify-center py-10">
+      <div className="flex min-w-0 flex-1 flex-col px-6 pt-6 pb-5 sm:px-10 lg:py-8">
+        <div className="flex flex-1 items-center justify-center py-4 lg:py-10">
           <div className="w-full max-w-sm">
             {welcome ? (
               <div className="fade-in text-center" role="status">
@@ -74,7 +67,7 @@ export function LoginPage() {
                 <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Sign in</h1>
                 <p className="mt-1.5 text-sm text-slate-500">Use the demo account you were given.</p>
 
-                <form onSubmit={submit} className="mt-8 space-y-4" noValidate>
+                <form onSubmit={submit} className="mt-6 space-y-4 lg:mt-8" noValidate>
                   <div>
                     <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-slate-700">
                       Work email
@@ -138,7 +131,7 @@ export function LoginPage() {
           </div>
         </div>
 
-        <p className="text-center text-xs text-slate-400">Prototype environment · all cameras, detections and data are simulated</p>
+        <p className="mt-4 text-center text-xs text-slate-400">Prototype environment · all cameras, detections and data are simulated</p>
       </div>
     </div>
   );
@@ -222,20 +215,21 @@ function useDrift() {
   return drift;
 }
 
-function DetectionVisual() {
+/** Positions of the worker and forklift for the current frame, and whether they are too close. */
+function useDetection() {
   const scene = useMemo(() => makeScene(SCENE_SEED), []);
   const drift = useDrift();
   const px = scenePersonX(scene, drift);
   const vx = scene.vehicleX - drift * 30;
-  const gap = Math.max(0, vx - (px + 6));
-  const meters = gap / 14;
+  const meters = Math.max(0, vx - (px + 6)) / 14;
   const alert = meters < 2.5;
-  const stroke = alert ? '#f87171' : '#34d399';
-  const py = scene.personY;
+  return { scene, drift, px, vx, py: scene.personY, meters, alert, stroke: alert ? '#f87171' : '#34d399' };
+}
 
+/** The camera scene with detection boxes and the distance readout drawn over it. */
+function DetectionScene({ d }: { d: ReturnType<typeof useDetection> }) {
+  const { scene, drift, px, vx, py, meters, stroke } = d;
   return (
-    <div className="relative">
-      <div className={cn('relative aspect-video overflow-hidden rounded-xl bg-slate-900 ring-1 transition-shadow duration-500', alert ? 'shadow-[0_0_0_1px_rgba(248,113,113,0.5),0_20px_60px_-15px_rgba(239,68,68,0.45)] ring-red-400/40' : 'shadow-2xl shadow-black/40 ring-white/10')}>
         <SceneSvg seed={SCENE_SEED} scene={scene} drift={drift}>
           {/* worker */}
           <rect x={px - 11} y={py - 40} width="22" height="56" fill="none" stroke={stroke} strokeWidth="1" rx="1.5" />
@@ -256,21 +250,73 @@ function DetectionVisual() {
             {meters.toFixed(1)} m
           </text>
         </SceneSvg>
-        <div className="absolute top-3 left-3 flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-1 text-[10px] font-semibold tracking-wider text-slate-100 backdrop-blur">
-          <span className="relative flex h-1.5 w-1.5">
-            <span className="pulse-ring absolute inset-0 rounded-full bg-red-500" />
-            <span className="relative h-1.5 w-1.5 rounded-full bg-red-500" />
-          </span>
-          LIVE · CAM-07 · LOADING DOCK
+  );
+}
+
+function LiveChip({ compact, className }: { compact?: boolean; className?: string }) {
+  return (
+    <div className={cn('flex items-center gap-1.5 rounded-md bg-black/55 px-2 py-1 text-[10px] font-semibold tracking-wider text-slate-100 backdrop-blur', className)}>
+      <span className="relative flex h-1.5 w-1.5">
+        <span className="pulse-ring absolute inset-0 rounded-full bg-red-500" />
+        <span className="relative h-1.5 w-1.5 rounded-full bg-red-500" />
+      </span>
+      LIVE<span className={cn(compact && 'hidden sm:inline')}> · CAM-07 · LOADING DOCK</span>
+    </div>
+  );
+}
+
+function AlertChip({ alert, className }: { alert: boolean; className?: string }) {
+  return (
+    <div
+      className={cn(
+        'rounded-md px-2 py-1 text-[10px] font-semibold tracking-wider uppercase backdrop-blur transition-all duration-300',
+        alert ? 'translate-y-0 bg-red-600/90 text-white opacity-100' : 'translate-y-1 bg-black/40 text-slate-300 opacity-0',
+        className,
+      )}
+    >
+      Proximity alert
+    </div>
+  );
+}
+
+/** Mobile & tablet: a compact banner (about a third of the screen) with the live scene behind the headline. */
+function MobileBanner() {
+  const d = useDetection();
+  return (
+    <header className="relative h-[30vh] max-h-[280px] min-h-[200px] shrink-0 overflow-hidden bg-navy-950 lg:hidden">
+      <div className="absolute inset-0 sm:left-auto sm:aspect-video">
+        <DetectionScene d={d} />
+      </div>
+      {/* Fade the scene into navy behind the text: from the top on phones, from the left on tablets */}
+      <div className="absolute inset-0 bg-gradient-to-b from-navy-950 via-navy-950/70 to-navy-950/0 sm:bg-gradient-to-r sm:via-navy-950/80 sm:to-navy-950/0" />
+      <div className="login-grid absolute inset-0 opacity-60" />
+      <div className="relative flex h-full flex-col px-6 pt-5 pb-4 sm:px-10">
+        <div className="flex items-center gap-2.5">
+          <Logo />
+          <div className="min-w-0 flex-1 leading-tight">
+            <div className="text-sm font-semibold text-white">Sentinel IQ</div>
+            <div className="text-[10px] tracking-wide text-slate-400 uppercase">Industrial Intelligence</div>
+          </div>
+          <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row-reverse sm:items-center">
+            <LiveChip compact />
+            <AlertChip alert={d.alert} />
+          </div>
         </div>
-        <div
-          className={cn(
-            'absolute bottom-3 left-3 rounded-md px-2 py-1 text-[10px] font-semibold tracking-wider uppercase backdrop-blur transition-all duration-300',
-            alert ? 'translate-y-0 bg-red-600/90 text-white opacity-100' : 'translate-y-1 bg-black/40 text-slate-300 opacity-0',
-          )}
-        >
-          Proximity alert
-        </div>
+        <h2 className="mt-4 max-w-[17rem] text-xl leading-snug font-semibold tracking-tight text-white sm:max-w-xs sm:text-2xl">See risk before it becomes an incident.</h2>
+      </div>
+    </header>
+  );
+}
+
+function DetectionVisual() {
+  const d = useDetection();
+  const { alert } = d;
+  return (
+    <div className="relative">
+      <div className={cn('relative aspect-video overflow-hidden rounded-xl bg-slate-900 ring-1 transition-shadow duration-500', alert ? 'shadow-[0_0_0_1px_rgba(248,113,113,0.5),0_20px_60px_-15px_rgba(239,68,68,0.45)] ring-red-400/40' : 'shadow-2xl shadow-black/40 ring-white/10')}>
+        <DetectionScene d={d} />
+        <LiveChip className="absolute top-3 left-3" />
+        <AlertChip alert={alert} className="absolute bottom-3 left-3" />
       </div>
 
       <ReportCard />
