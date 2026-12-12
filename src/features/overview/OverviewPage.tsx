@@ -7,7 +7,7 @@ import { useEvents, useNow, useZoneStatuses } from '@/hooks/useData';
 import { CAMERAS, FACILITIES, ZONES } from '@/data/facilities';
 import { DEFAULT_REPORT_MONTH, DEMO_NOW, DEMO_TODAY } from '@/data/clock';
 import { buildMonthReport, cameraStatusOf, eventsInRange, sortAlerts } from '@/utils/analytics';
-import { HOUR, fmtDateLong, parseDateKey } from '@/utils/time';
+import { HOUR, fmtDateLong, fmtHour, parseDateKey } from '@/utils/time';
 import { RISK_META } from '@/utils/risk';
 import type { RiskState } from '@/types';
 import { Card, CardHeader, MetricCard, PageHeader } from '@/components/common/ui';
@@ -45,10 +45,10 @@ function RealtimeOverview() {
   const hourly = Array.from({ length: 14 }, (_, i) => {
     const h = i + 6;
     const evs = today.filter((e) => new Date(e.start_timestamp).getHours() === h);
-    return { hour: `${String(h).padStart(2, '0')}:00`, Warning: evs.filter((e) => e.severity === 'warning').length, Critical: evs.filter((e) => e.severity === 'critical').length };
+    return { hour: fmtHour(h), Warning: evs.filter((e) => e.severity === 'warning').length, Critical: evs.filter((e) => e.severity === 'critical').length };
   });
   const priority = sortAlerts(today.filter((e) => e.status === 'new' || e.end_timestamp === null)).slice(0, 5);
-  const nowHour = `${String(new Date(now).getHours()).padStart(2, '0')}:00`;
+  const nowHour = fmtHour(new Date(now).getHours());
 
   return (
     <div>

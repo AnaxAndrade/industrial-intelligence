@@ -196,7 +196,7 @@ export function EventsPage() {
       <Card>
         <div className="flex items-center justify-between border-b border-slate-100 px-4 py-2.5 text-sm">
           <span className="text-slate-600">
-            <b className="font-semibold text-slate-900">{filtered.length.toLocaleString()}</b> events · {fmtDate(from)} – {fmtDate(to, { year: true })}
+            <b className="font-semibold text-slate-900">{filtered.length.toLocaleString('en-US')}</b> events · {fmtDate(from)} – {fmtDate(to, { year: true })}
           </span>
         </div>
         {filtered.length === 0 ? (
@@ -266,7 +266,7 @@ export function EventsPage() {
         {filtered.length > PAGE && (
           <div className="flex items-center justify-between border-t border-slate-100 px-4 py-2.5 text-sm">
             <span className="text-slate-500">
-              {page * PAGE + 1}–{Math.min(filtered.length, (page + 1) * PAGE)} of {filtered.length.toLocaleString()}
+              {page * PAGE + 1}–{Math.min(filtered.length, (page + 1) * PAGE)} of {filtered.length.toLocaleString('en-US')}
             </span>
             <div className="flex items-center gap-1">
               <button className="btn-secondary px-2 py-1" disabled={page === 0} onClick={() => setPage((p) => p - 1)} aria-label="Previous page">

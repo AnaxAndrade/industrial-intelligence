@@ -64,13 +64,13 @@ export function describeDetection(cat: DetectionCategory, sev: Severity, r: Rng)
   const crit = sev === 'critical';
   switch (cat.id) {
     case 's-vehicle': {
-      const speed = crit ? between(r, 12, 18) : between(r, 8, 12);
-      const dist = crit ? between(r, 1.2, 3) : between(r, 3, 6);
-      return { text: `Forklift travelling at an estimated ${speed.toFixed(1)} km/h ${crit ? 'through a pedestrian crossing' : 'outside the marked lane'}; nearest pedestrian ${dist.toFixed(1)} m.`, m: [{ label: 'Estimated speed', value: speed.toFixed(1), unit: 'km/h' }, { label: 'Nearest pedestrian', value: dist.toFixed(1), unit: 'm' }, { label: 'Speed limit', value: '8', unit: 'km/h' }] };
+      const speed = crit ? between(r, 8, 12) : between(r, 5.5, 8);
+      const dist = crit ? between(r, 4, 10) : between(r, 10, 20);
+      return { text: `Forklift traveling at an estimated ${speed.toFixed(1)} mph ${crit ? 'through a pedestrian crossing' : 'outside the marked lane'}; nearest pedestrian ${dist.toFixed(1)} ft.`, m: [{ label: 'Estimated speed', value: speed.toFixed(1), unit: 'mph' }, { label: 'Nearest pedestrian', value: dist.toFixed(1), unit: 'ft' }, { label: 'Speed limit', value: '5', unit: 'mph' }] };
     }
     case 's-forklift-ped': {
-      const dist = crit ? between(r, 0.6, 1.5) : between(r, 1.5, 3);
-      return { text: `Pedestrian came within ${dist.toFixed(1)} m of a moving forklift. ${crit ? 'Operator braked sharply.' : 'No evasive action observed.'}`, m: [{ label: 'Minimum distance', value: dist.toFixed(1), unit: 'm' }, { label: 'Forklift speed', value: between(r, 5, 11).toFixed(1), unit: 'km/h' }] };
+      const dist = crit ? between(r, 2, 5) : between(r, 5, 10);
+      return { text: `Pedestrian came within ${dist.toFixed(1)} ft of a moving forklift. ${crit ? 'Operator braked sharply.' : 'No evasive action observed.'}`, m: [{ label: 'Minimum distance', value: dist.toFixed(1), unit: 'ft' }, { label: 'Forklift speed', value: between(r, 3, 7).toFixed(1), unit: 'mph' }] };
     }
     case 's-ppe': {
       const item = pick(r, ['hard hat', 'high-visibility vest', 'safety glasses', 'cut-resistant gloves', crit ? 'welding face shield' : 'hearing protection']);
@@ -79,7 +79,7 @@ export function describeDetection(cat: DetectionCategory, sev: Severity, r: Rng)
     }
     case 's-fall': {
       const ground = crit ? between(r, 6, 30) : between(r, 1, 5);
-      return { text: `Person fall detected. Worker remained on the ground for ${ground.toFixed(0)} s${crit ? '; no immediate recovery observed' : ' before recovering'}.`, m: [{ label: 'Time on ground', value: ground.toFixed(0), unit: 's' }, { label: 'Estimated fall height', value: crit ? between(r, 0.5, 2.2).toFixed(1) : '0.0', unit: 'm' }] };
+      return { text: `Person fall detected. Worker remained on the ground for ${ground.toFixed(0)} s${crit ? '; no immediate recovery observed' : ' before recovering'}.`, m: [{ label: 'Time on ground', value: ground.toFixed(0), unit: 's' }, { label: 'Estimated fall height', value: crit ? between(r, 1.6, 7.2).toFixed(1) : '0.0', unit: 'ft' }] };
     }
     case 's-slip':
       return { text: `Worker slipped or tripped ${pick(r, ['near a wet floor area', 'over loose material', 'on stairs', 'at a pallet edge'])}; balance recovered.`, m: [{ label: 'Recovery time', value: between(r, 0.5, 2.5).toFixed(1), unit: 's' }] };
@@ -88,15 +88,15 @@ export function describeDetection(cat: DetectionCategory, sev: Severity, r: Rng)
       return { text: `${n} person${n > 1 ? 's' : ''} entered a restricted area${crit ? ' while the hazard was active' : ' without authorization'}.`, m: [{ label: 'Persons', value: String(n) }, { label: 'Dwell time', value: String(int(r, 8, 160)), unit: 's' }] };
     }
     case 's-machinery': {
-      const d = crit ? between(r, 0, 0.3) : between(r, 0.3, 0.8);
-      return { text: `Operator's ${pick(r, ['hand', 'arm', 'upper body'])} entered the guarding envelope ${crit ? 'while the machine was in motion' : 'near an idle machine'}.`, m: [{ label: 'Distance to hazard', value: d.toFixed(2), unit: 'm' }, { label: 'Machine state', value: crit ? 'Running' : 'Idle' }] };
+      const d = crit ? between(r, 0, 12) : between(r, 12, 31);
+      return { text: `Operator's ${pick(r, ['hand', 'arm', 'upper body'])} entered the guarding envelope ${crit ? 'while the machine was in motion' : 'near an idle machine'}.`, m: [{ label: 'Distance to hazard', value: d.toFixed(0), unit: 'in' }, { label: 'Machine state', value: crit ? 'Running' : 'Idle' }] };
     }
     case 's-lifting-equip':
-      return { text: `Person ${crit ? 'beneath a suspended load' : 'inside the crane / hoist swing radius'} during a lift.`, m: [{ label: 'Estimated load', value: String(int(r, 200, 2400)), unit: 'kg' }, { label: 'Horizontal distance', value: between(r, 0.5, 5).toFixed(1), unit: 'm' }] };
+      return { text: `Person ${crit ? 'beneath a suspended load' : 'inside the crane / hoist swing radius'} during a lift.`, m: [{ label: 'Estimated load', value: String(int(r, 440, 5300)), unit: 'lb' }, { label: 'Horizontal distance', value: between(r, 1.6, 16).toFixed(1), unit: 'ft' }] };
     case 'e-lifting': {
       const ang = crit ? between(r, 60, 80) : between(r, 45, 60);
-      const load = crit ? between(r, 15, 25) : between(r, 8, 15);
-      return { text: `Lifting with ${ang.toFixed(0)}° trunk flexion and straight legs; estimated load ${load.toFixed(0)} kg.`, m: [{ label: 'Trunk flexion', value: ang.toFixed(0), unit: '°' }, { label: 'Estimated load', value: load.toFixed(0), unit: 'kg' }, { label: 'Lifts observed', value: String(int(r, 2, 9)) }] };
+      const load = crit ? between(r, 35, 55) : between(r, 18, 35);
+      return { text: `Lifting with ${ang.toFixed(0)}° trunk flexion and straight legs; estimated load ${load.toFixed(0)} lb.`, m: [{ label: 'Trunk flexion', value: ang.toFixed(0), unit: '°' }, { label: 'Estimated load', value: load.toFixed(0), unit: 'lb' }, { label: 'Lifts observed', value: String(int(r, 2, 9)) }] };
     }
     case 'e-awkward': {
       const p = pick(r, ['trunk twisting', 'overhead work', 'neck flexion', 'kneeling']);
@@ -109,7 +109,7 @@ export function describeDetection(cat: DetectionCategory, sev: Severity, r: Rng)
     case 'e-bending':
       return { text: `Trunk flexion held at ${int(r, 30, 60)}° beyond the recommended duration.`, m: [{ label: 'Average flexion', value: String(int(r, 30, 60)), unit: '°' }] };
     case 'e-reaching':
-      return { text: `Repeated reaching beyond ${int(r, 55, 80)} cm with shoulder elevation.`, m: [{ label: 'Reach distance', value: String(int(r, 55, 80)), unit: 'cm' }, { label: 'Shoulder elevation', value: String(int(r, 60, 110)), unit: '°' }] };
+      return { text: `Repeated reaching beyond ${int(r, 22, 31)} in with shoulder elevation.`, m: [{ label: 'Reach distance', value: String(int(r, 22, 31)), unit: 'in' }, { label: 'Shoulder elevation', value: String(int(r, 60, 110)), unit: '°' }] };
     default:
       return { text: cat.description, m: [] };
   }

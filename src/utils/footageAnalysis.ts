@@ -149,7 +149,7 @@ const RECOMMENDATIONS: Record<string, { control: ControlType; title: string; det
   'e-awkward': { control: 'Engineering', title: 'Redesign the workstation layout', detail: 'Adjust work height and tool placement so work stays between elbow and shoulder height without twisting or neck flexion.' },
   'e-repetitive': { control: 'Administrative', title: 'Introduce task rotation and micro-breaks', detail: 'Rotate operators between tasks every 60–90 minutes, add micro-breaks and evaluate semi-automation of the highest-frequency step.' },
   'e-bending': { control: 'Engineering', title: 'Raise work to waist height', detail: 'Use height-adjustable tables, pallet positioners or tilt tables to remove sustained trunk flexion.' },
-  'e-reaching': { control: 'Engineering', title: 'Bring parts within easy reach', detail: 'Move bins and controls inside the primary reach zone (under 50 cm) and use gravity-fed or angled racks.' },
+  'e-reaching': { control: 'Engineering', title: 'Bring parts within easy reach', detail: 'Move bins and controls inside the primary reach zone (under 20 in) and use gravity-fed or angled racks.' },
 };
 
 /** Findings per minute of footage = BASE + the task's risk rate × RATE_FACTOR (riskier tasks yield more) */
@@ -407,7 +407,7 @@ export function stagePlan(a: { source: FootageSource; modules: ModuleId[] }): An
     source.kind === 'upload'
       ? { key: 'upload', label: 'Uploading footage', detail: `${fmtBytes(source.sizeBytes)} · simulated, the file stays on this device`, ms: upload }
       : { key: 'upload', label: 'Loading sample clip', detail: 'Recording from the demo library', ms: upload },
-    { key: 'decode', label: 'Decoding & sampling frames', detail: `${Math.round(source.durationSec * 5).toLocaleString()} frames at 5 fps`, ms: 1300 },
+    { key: 'decode', label: 'Decoding & sampling frames', detail: `${Math.round(source.durationSec * 5).toLocaleString('en-US')} frames at 5 fps`, ms: 1300 },
     { key: 'detect', label: 'Detecting people, vehicles & equipment', detail: 'Object detection and multi-person tracking', ms: 2200 },
   ];
   if (ergo) stages.push({ key: 'pose', label: 'Estimating body posture', detail: '17-point pose keypoints per tracked person', ms: 1800 });

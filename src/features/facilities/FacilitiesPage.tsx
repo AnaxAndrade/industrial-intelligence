@@ -5,7 +5,7 @@ import { useEvents, useZoneStatuses } from '@/hooks/useData';
 import { FACILITIES, ZONES } from '@/data/facilities';
 import { DEMO_TODAY } from '@/data/clock';
 import { eventsInRange } from '@/utils/analytics';
-import { DOW, HOUR, fmtDate, parseDateKey } from '@/utils/time';
+import { DOW, HOUR, fmtDate, fmtHour, parseDateKey } from '@/utils/time';
 import { Card, PageHeader } from '@/components/common/ui';
 import { DemoBadge, ModuleBadge, StatusBadge } from '@/components/common/Badges';
 import { FacilitySelect, ModuleFilter } from '@/components/common/filters';
@@ -45,7 +45,7 @@ export function FacilitiesPage() {
                 </div>
                 <div className="space-y-1 text-xs text-slate-500">
                   <div className="flex items-center gap-1.5"><MapPin className="h-3.5 w-3.5" /> {f.location} · {f.timezone}</div>
-                  <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {f.operatingHours.start}:00–{f.operatingHours.end}:00 · {f.operatingDays.map((d) => DOW[d]).join(', ')}</div>
+                  <div className="flex items-center gap-1.5"><Clock className="h-3.5 w-3.5" /> {fmtHour(f.operatingHours.start)}–{fmtHour(f.operatingHours.end)} · {f.operatingDays.map((d) => DOW[d]).join(', ')}</div>
                 </div>
               </div>
               <div className="overflow-x-auto">

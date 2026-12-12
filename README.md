@@ -10,6 +10,17 @@ npm run dev        # http://localhost:5173
 npm run build      # type-check + production build
 ```
 
+## Screenshots
+```bash
+npm run screenshots              # every screen, pop-up and side panel
+npm run screenshots -- reports   # only scenarios whose name matches "reports"
+```
+Images go to `screens/` (git-ignored); longer pages also get a full-length copy in `screens/full-page/`. The script starts its own dev server.
+
+- **Google Chrome** is required.
+- **ffmpeg** is optional. Without it the three upload screens (22–24) are skipped.
+- The script finds things by button labels and page layout, so UI changes can break some shots. It lists any that fail.
+
 ## Demo sign-in
 The demo opens on a sign-in page (`/login`). It is a demo gate, **not security**: everything runs in the browser.
 
@@ -35,6 +46,7 @@ React 18 · TypeScript · Vite · Tailwind CSS v4 · Recharts · React Router ·
 - `src/features/analysis/` + `src/utils/footageAnalysis.ts` + `src/stores/analysisStore.ts` — Footage Analysis: upload any video and get a simulated safety & ergonomics assessment
 
 ## Notes
+- The product targets the US: imperial units, a 12-hour clock and month/day dates. The rules are in `CLAUDE.md`.
 - Severity, AI confidence and review status are kept separate. Review actions never change severity.
 - Rankings and rates are normalized per 100 monitored hours (operating time minus outages).
 - Adding a module means adding a `MODULES` entry, its categories and zone `active_modules`. The shell and filters pick it up from there.

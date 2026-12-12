@@ -115,7 +115,7 @@ export function EventInvestigationPage() {
                     style={{ left: pos(e.start_timestamp), width: `max(4px, calc(${pos(eventEnd(e, now))} - ${pos(e.start_timestamp)}))` }}
                   />
                 ))}
-                <span className="absolute -top-5 rounded bg-slate-900 px-1.5 text-[10px] font-semibold text-white" style={{ left: `clamp(0px, calc(${pos(event.start_timestamp)} - 18px), calc(100% - 40px))` }}>
+                <span className="absolute -top-5 rounded bg-slate-900 px-1.5 text-[10px] font-semibold text-white" style={{ left: `clamp(0px, calc(${pos(event.start_timestamp)} - 25px), calc(100% - 54px))` }}>
                   {fmtTime(event.start_timestamp)}
                 </span>
               </div>

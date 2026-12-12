@@ -7,7 +7,7 @@ import { ACTIVE_MODULES } from '@/data/modules';
 import { TASK_SUGGESTIONS } from '@/data/footageSamples';
 import { SENSITIVITY, fmtBytes, stagePlan, stageProgress } from '@/utils/footageAnalysis';
 import { readVideoMeta } from '@/utils/video';
-import { fmtDate, fmtDuration, fmtTimeSec } from '@/utils/time';
+import { fmtDate, fmtDuration, fmtTime } from '@/utils/time';
 import { Card, CardHeader, EmptyState, PageHeader, Segmented } from '@/components/common/ui';
 import { DemoBadge, moduleIcon } from '@/components/common/Badges';
 import { InfoTip } from '@/components/common/Tip';
@@ -439,7 +439,7 @@ export function AnalysisRow({ a }: { a: FootageAnalysis }) {
         </div>
         {a.task && <div className="truncate text-xs text-slate-500">{a.task}</div>}
         <div className="truncate text-[11px] text-slate-400">
-          {a.id} · {fmtDate(a.createdAt)} {fmtTimeSec(a.createdAt).slice(0, 5)} · {fmtDuration(a.source.durationSec)} · {a.createdBy}
+          {a.id} · {fmtDate(a.createdAt)} {fmtTime(a.createdAt)} · {fmtDuration(a.source.durationSec)} · {a.createdBy}
         </div>
         {processing ? (
           <div className="mt-1.5">

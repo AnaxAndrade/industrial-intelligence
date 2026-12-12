@@ -10,7 +10,7 @@ import { FACILITIES, FACILITY_BY_ID, ZONE_BY_ID, CAMERA_BY_ID } from '@/data/fac
 import { DATA_START, DEMO_NOW, DEMO_TODAY } from '@/data/clock';
 import { categoryName, moduleName } from '@/data/modules';
 import { buildMonthReport, change, type MonthReport } from '@/utils/analytics';
-import { DOW, addMonths, daysInMonth, fmtDate, fmtMinutes, fmtMonth, fmtTimeSec } from '@/utils/time';
+import { DOW, addMonths, daysInMonth, fmtDate, fmtHour, fmtMinutes, fmtMonth, fmtTimeSec } from '@/utils/time';
 import { downloadCsv } from '@/utils/csv';
 import { RISK_META } from '@/utils/risk';
 import { Card, CardHeader, Delta, EmptyState, MetricCard, PageHeader, Segmented, Select, Skeleton } from '@/components/common/ui';
@@ -188,9 +188,9 @@ function KpiRow({ report: r, loading }: { report: MonthReport; loading: boolean 
           </div>
         }
       />
-      <MetricCard loading={loading} label="Events" value={r.totals.total.toLocaleString()} sub={<Delta value={change(r.totals.total, r.totals.prevTotal)} />} />
-      <MetricCard loading={loading} label="Warning" value={r.totals.warning.toLocaleString()} sub={<Delta value={change(r.totals.warning, r.totals.prevWarning)} />} tone="warning" />
-      <MetricCard loading={loading} label="Critical" value={r.totals.critical.toLocaleString()} sub={<Delta value={change(r.totals.critical, r.totals.prevCritical)} />} tone="critical" />
+      <MetricCard loading={loading} label="Events" value={r.totals.total.toLocaleString('en-US')} sub={<Delta value={change(r.totals.total, r.totals.prevTotal)} />} />
+      <MetricCard loading={loading} label="Warning" value={r.totals.warning.toLocaleString('en-US')} sub={<Delta value={change(r.totals.warning, r.totals.prevWarning)} />} tone="warning" />
+      <MetricCard loading={loading} label="Critical" value={r.totals.critical.toLocaleString('en-US')} sub={<Delta value={change(r.totals.critical, r.totals.prevCritical)} />} tone="critical" />
       <MetricCard
         loading={loading}
         label="Events / 100 h"
@@ -277,7 +277,7 @@ function DistributionCard({ report: r, loading, className }: { report: MonthRepo
     <Card className={className}>
       <CardHeader
         title="Distribution"
-        info={basis === 'time' ? `Share of ${Math.round(total).toLocaleString()} operating zone-hours.` : `Share of ${total.toLocaleString()} events.`}
+        info={basis === 'time' ? `Share of ${Math.round(total).toLocaleString('en-US')} operating zone-hours.` : `Share of ${total.toLocaleString('en-US')} events.`}
         actions={<Segmented size="sm" value={basis} onChange={setBasis} options={[{ value: 'time', label: '% time' }, { value: 'events', label: '% events' }]} />}
       />
       <div className="flex flex-col items-center gap-3 p-3 sm:flex-row xl:flex-col 2xl:flex-row">
@@ -297,7 +297,7 @@ function DistributionCard({ report: r, loading, className }: { report: MonthRepo
             </ResponsiveContainer>
           )}
           <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center">
-            <span className="text-lg font-semibold tabular-nums">{basis === 'time' ? `${Math.round(total).toLocaleString()}` : total.toLocaleString()}</span>
+            <span className="text-lg font-semibold tabular-nums">{basis === 'time' ? `${Math.round(total).toLocaleString('en-US')}` : total.toLocaleString('en-US')}</span>
             <span className="text-[11px] text-slate-500">{basis === 'time' ? 'zone-hours' : 'events'}</span>
           </div>
         </div>
@@ -306,7 +306,7 @@ function DistributionCard({ report: r, loading, className }: { report: MonthRepo
             <li key={d.name} className="flex items-center gap-2 text-sm">
               <span className="h-2.5 w-2.5 rounded-sm" style={{ background: d.color }} />
               <span className="flex-1 text-slate-600">{d.name}</span>
-              <span className="font-medium tabular-nums">{basis === 'time' ? `${Math.round(d.value).toLocaleString()} h` : d.value.toLocaleString()}</span>
+              <span className="font-medium tabular-nums">{basis === 'time' ? `${Math.round(d.value).toLocaleString('en-US')} h` : d.value.toLocaleString('en-US')}</span>
               <span className="w-12 text-right text-xs text-slate-500 tabular-nums">{total ? ((d.value / total) * 100).toFixed(1) : 0}%</span>
             </li>
           ))}
@@ -417,7 +417,7 @@ function PeakTimesCard({ report: r, className }: { report: MonthReport; classNam
   const compare = hours.map((h) => {
     const row = r.hourly[h];
     const sel = dow === 'all' ? row.current : r.heat[dow][h].count;
-    return { hour: `${String(h).padStart(2, '0')}:00`, current: sel, previous: dow === 'all' ? row.previous : undefined };
+    return { hour: fmtHour(h), current: sel, previous: dow === 'all' ? row.previous : undefined };
   });
   const days = dow === 'all' ? [1, 2, 3, 4, 5, 6, 0].filter((d) => hours.some((h) => r.heat[d][h].count > 0)) : [dow];
   return (
@@ -438,7 +438,7 @@ function PeakTimesCard({ report: r, className }: { report: MonthReport; classNam
                 <tr>
                   <th />
                   {hours.map((h) => (
-                    <th key={h} className="w-10 font-normal text-slate-500 tabular-nums">{String(h).padStart(2, '0')}</th>
+                    <th key={h} className="w-10 font-normal text-slate-500 whitespace-nowrap tabular-nums">{fmtHour(h)}</th>
                   ))}
                 </tr>
               </thead>
@@ -453,8 +453,8 @@ function PeakTimesCard({ report: r, className }: { report: MonthReport; classNam
                         <td key={h}>
                           <button
                             disabled={!cell.count}
-                            title={`${DOW[d]} ${h}:00–${h + 1}:00 · ${cell.count} events`}
-                            onClick={() => openDrawer({ type: 'eventList', title: `${DOW[d]}s ${String(h).padStart(2, '0')}:00–${String(h + 1).padStart(2, '0')}:00`, subtitle: `${fmtMonth(r.month)} · ${cell.count} events`, eventIds: [...cell.ids].reverse() })}
+                            title={`${DOW[d]} ${fmtHour(h)}–${fmtHour(h + 1)} · ${cell.count} events`}
+                            onClick={() => openDrawer({ type: 'eventList', title: `${DOW[d]}s ${fmtHour(h)}–${fmtHour(h + 1)}`, subtitle: `${fmtMonth(r.month)} · ${cell.count} events`, eventIds: [...cell.ids].reverse() })}
                             className="flex h-8 w-10 items-center justify-center rounded text-[11px] font-medium tabular-nums transition hover:ring-2 hover:ring-indigo-400 disabled:cursor-default disabled:hover:ring-0"
                             style={{ background: cell.count ? `rgba(234, 88, 12, ${0.08 + t * 0.85})` : '#f8fafc', color: t > 0.5 ? 'white' : '#334155' }}
                           >
@@ -541,7 +541,7 @@ function ErgonomicsSection({ report: r }: { report: MonthReport }) {
           <div className="h-60 px-3 pb-3">
             <ResponsiveContainer>
               <BarChart data={e.byCategory.map((c) => ({ name: c.name.replace(' exposure', ''), minutes: +c.minutes.toFixed(0) }))} layout="vertical" margin={{ left: 8, right: 16 }}>
-                <XAxis type="number" tick={axis} tickLine={false} axisLine={false} unit=" m" />
+                <XAxis type="number" tick={axis} tickLine={false} axisLine={false} unit=" min" />
                 <YAxis type="category" dataKey="name" tick={axis} tickLine={false} axisLine={false} width={130} />
                 <Tooltip contentStyle={tooltipStyle} formatter={(v: number) => `${v} min`} cursor={{ fill: '#f8fafc' }} />
                 <Bar dataKey="minutes" fill="#0d9488" radius={[0, 3, 3, 0]} barSize={14} />

@@ -221,14 +221,14 @@ function useDetection() {
   const drift = useDrift();
   const px = scenePersonX(scene, drift);
   const vx = scene.vehicleX - drift * 30;
-  const meters = Math.max(0, vx - (px + 6)) / 14;
-  const alert = meters < 2.5;
-  return { scene, drift, px, vx, py: scene.personY, meters, alert, stroke: alert ? '#f87171' : '#34d399' };
+  const feet = (Math.max(0, vx - (px + 6)) / 14) * 3.28;
+  const alert = feet < 8;
+  return { scene, drift, px, vx, py: scene.personY, feet, alert, stroke: alert ? '#f87171' : '#34d399' };
 }
 
 /** The camera scene with detection boxes and the distance readout drawn over it. */
 function DetectionScene({ d }: { d: ReturnType<typeof useDetection> }) {
-  const { scene, drift, px, vx, py, meters, stroke } = d;
+  const { scene, drift, px, vx, py, feet, stroke } = d;
   return (
         <SceneSvg seed={SCENE_SEED} scene={scene} drift={drift}>
           {/* worker */}
@@ -245,9 +245,9 @@ function DetectionScene({ d }: { d: ReturnType<typeof useDetection> }) {
           </text>
           {/* distance */}
           <line x1={px + 11} y1={py - 8} x2={vx - 3} y2={py - 8} stroke={stroke} strokeWidth="0.9" strokeDasharray="2.5 2" />
-          <rect x={(px + 11 + vx - 3) / 2 - 12} y={py - 15} width="24" height="8" rx="4" fill="#0f172a" opacity="0.85" />
+          <rect x={(px + 11 + vx - 3) / 2 - 14} y={py - 15} width="28" height="8" rx="4" fill="#0f172a" opacity="0.85" />
           <text x={(px + 11 + vx - 3) / 2} y={py - 9.4} fontSize="5.4" textAnchor="middle" fontFamily="JetBrains Mono, monospace" fill={stroke}>
-            {meters.toFixed(1)} m
+            {feet.toFixed(1)} ft
           </text>
         </SceneSvg>
   );

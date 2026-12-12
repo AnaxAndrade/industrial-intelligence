@@ -39,15 +39,20 @@ export function dateRange(from: string, to: string): string[] {
   return out;
 }
 
+// US market: 12-hour clock everywhere
+const hour12 = (h: number) => h % 12 || 12;
+const meridiem = (h: number) => (h % 24 < 12 ? 'AM' : 'PM');
+
 export const fmtTime = (ms: number) => {
   const d = new Date(ms);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
+  return `${hour12(d.getHours())}:${pad(d.getMinutes())} ${meridiem(d.getHours())}`;
 };
 export const fmtTimeSec = (ms: number) => {
   const d = new Date(ms);
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+  return `${hour12(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())} ${meridiem(d.getHours())}`;
 };
-export const fmtHour = (h: number) => `${pad(Math.floor(h))}:${pad(Math.round((h % 1) * 60))}`;
+/** Whole hour of the day (0–24) for axes and ranges, e.g. 14 → "2 PM" */
+export const fmtHour = (h: number) => `${hour12(h)} ${meridiem(h)}`;
 
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const MONTHS_LONG = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
