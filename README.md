@@ -1,4 +1,4 @@
-# Sentinel IQ — Industrial Intelligence (frontend prototype)
+# Ergopy Vision — Industrial Intelligence (frontend prototype)
 
 Interactive prototype of an AI-powered industrial Safety & Ergonomics monitoring platform.
 **All camera feeds, AI detections, notifications and live updates are simulated demo data.**

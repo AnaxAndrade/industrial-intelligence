@@ -7,7 +7,7 @@ export interface Session {
   expiresAt: number;
 }
 
-const KEY = 'siq.session';
+const KEY = 'ergopy.session';
 const SESSION_MS = 12 * 3600_000;
 
 function load(): Session | null {

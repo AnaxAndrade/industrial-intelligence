@@ -154,7 +154,7 @@ function BrandPanel() {
       <div className="relative flex items-center gap-2.5 px-10 pt-9 xl:px-14">
         <Logo />
         <div className="leading-tight">
-          <div className="text-sm font-semibold text-white">Sentinel IQ</div>
+          <div className="text-sm font-semibold text-white">Ergopy Vision</div>
           <div className="text-[10px] tracking-wide text-slate-400 uppercase">Industrial Intelligence</div>
         </div>
       </div>
@@ -294,7 +294,7 @@ function MobileBanner() {
         <div className="flex items-center gap-2.5">
           <Logo />
           <div className="min-w-0 flex-1 leading-tight">
-            <div className="text-sm font-semibold text-white">Sentinel IQ</div>
+            <div className="text-sm font-semibold text-white">Ergopy Vision</div>
             <div className="text-[10px] tracking-wide text-slate-400 uppercase">Industrial Intelligence</div>
           </div>
           <div className="flex shrink-0 flex-col items-end gap-1.5 sm:flex-row-reverse sm:items-center">
