@@ -63,7 +63,7 @@ export function AppSidebar() {
           </span>
           {wide && (
             <div className="min-w-0 flex-1 leading-tight">
-              <div className="text-sm font-semibold text-white">Ergopy Vision</div>
+              <div className="text-sm font-semibold text-white">Ergo Vysion</div>
               <div className="text-[10px] tracking-wide text-slate-400 uppercase">Industrial Intelligence</div>
             </div>
           )}

@@ -1,4 +1,4 @@
-# Ergopy Vision
+# Ergo Vysion
 
 Frontend prototype of an industrial safety and ergonomics monitoring product. All data is simulated. See README.md.
 
